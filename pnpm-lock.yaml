@@ -429,6 +429,9 @@ importers:
       type-fest:
         specifier: 'catalog:'
         version: 5.10.0
+      universal-slots:
+        specifier: file:/tmp/universal-slots-0.1.0.tgz
+        version: file:../../../../tmp/universal-slots-0.1.0.tgz(@types/react@19.3.0)(preact@11.2.0)(react@19.3.1)
     devDependencies:
       '@praxis-kit/adapter-testing':
         specifier: workspace:*
@@ -487,6 +490,9 @@ importers:
       type-fest:
         specifier: 'catalog:'
         version: 5.10.0
+      universal-slots:
+        specifier: file:/tmp/universal-slots-0.1.0.tgz
+        version: file:../../../../tmp/universal-slots-0.1.0.tgz(@types/react@19.3.0)(preact@11.2.0)(react@19.3.1)
     devDependencies:
       '@playwright/experimental-ct-react':
         specifier: 'catalog:'
@@ -3898,6 +3904,10 @@ packages:
     resolution: {integrity: sha512-EWV80YgFaVgFrjGCAsV7oybp4GOxbls5RzBg8OB0nKEVXsBJR1JlV8Di1JhCROg3MzTfe1RI8yitIm1eOs68iA==}
     hasBin: true
 
+  remeda@2.61.0:
+    resolution: {integrity: sha512-x8v7/slXeMnUy4izdZecOVlorISUQC5sHbc2GIdaf2pNYQUKt30NREbGa68Ag/3bjkaK64e9qDu1X4S47bUZAQ==}
+    engines: {node: '>=18.0.0'}
+
   require-from-string@2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
@@ -4180,6 +4190,21 @@ packages:
   undici@7.30.1:
     resolution: {integrity: sha512-03KrMbjIFDWQR5RNPrSw3bd1r12JpyFQl9/yxjUbJtqkjmllqC5lFjZh6ujeuJCKr8EOQvRW872Oy/az+nLYxg==}
     engines: {node: '>=20.18.1'}
+
+  universal-slots@file:../../../../tmp/universal-slots-0.1.0.tgz:
+    resolution: {integrity: sha512-u9xP/1MkBWxdhutiACdekYH1M/A3ToC2RUF2PkzWukkjFd8lvMDJVYGmvrTnhIMTfCAwuFVvtwcBc/90CGxWPw==, tarball: file:../../../../tmp/universal-slots-0.1.0.tgz}
+    version: 0.1.0
+    peerDependencies:
+      '@types/react': ^18.0.0 || ^19.0.0
+      preact: ^11.0.0
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      preact:
+        optional: true
+      react:
+        optional: true
 
   unplugin-solid@2.0.0:
     resolution: {integrity: sha512-JnP3mPSnWSSC61tbLGpVYXp0ooeTRzesvckF+SV3Ju9Q3G6DKMOykPyEADeENifpBC48yRXZmq67+RG0JQ1s9A==}
@@ -6893,6 +6918,8 @@ snapshots:
     dependencies:
       jsesc: 3.1.0
 
+  remeda@2.61.0: {}
+
   require-from-string@2.0.2: {}
 
   reserved-identifiers@1.2.0: {}
@@ -7176,6 +7203,15 @@ snapshots:
   undici-types@8.9.0: {}
 
   undici@7.30.1: {}
+
+  universal-slots@file:../../../../tmp/universal-slots-0.1.0.tgz(@types/react@19.3.0)(preact@11.2.0)(react@19.3.1):
+    dependencies:
+      remeda: 2.61.0
+      type-fest: 5.10.0
+    optionalDependencies:
+      '@types/react': 19.3.0
+      preact: 11.2.0(preact-render-to-string@6.8.3)
+      react: 19.3.1
 
   unplugin-solid@2.0.0(esbuild@0.28.2)(rolldown@1.2.7)(solid-js@1.9.18)(supports-color@7.2.0)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0)):
     dependencies:
