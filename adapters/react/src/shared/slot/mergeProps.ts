@@ -1,4 +1,4 @@
-import { mergeCompositionProps } from '@universal-slots/core'
+import { mergeCompositionProps } from 'universal-slots/core'
 import type { EventHandler } from '@praxis-kit/adapter-utils'
 import type { UnknownProps } from '../types'
 import { chainHandlers, mergeClassNames, mergeStyles } from './policies'

@@ -22,6 +22,7 @@
     "@praxis-kit/guards": "workspace:*",
     "@praxis-kit/primitive": "workspace:*",
     "@praxis-kit/tailwind": "workspace:*",
+    "universal-slots": "file:/tmp/universal-slots-0.1.0.tgz",
     "type-fest": "catalog:"
   },
   "peerDependencies": {

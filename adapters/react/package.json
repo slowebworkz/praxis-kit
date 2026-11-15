@@ -25,7 +25,7 @@
     "@praxis-kit/primitive": "workspace:*",
     "@praxis-kit/runtime": "workspace:*",
     "@praxis-kit/tailwind": "workspace:*",
-    "@universal-slots/core": "file:/tmp/universal-slots-local/universal-slots-core-0.0.0.tgz",
+    "universal-slots": "file:/tmp/universal-slots-0.1.0.tgz",
     "type-fest": "catalog:"
   },
   "peerDependencies": {
