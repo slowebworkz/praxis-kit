@@ -32,6 +32,24 @@ describe('mergeProps', () => {
     expect(order).toEqual(['child', 'slot'])
   })
 
+  it('skips the slot handler when the child handler prevents default', () => {
+    type TestEvent = { defaultPrevented: boolean; preventDefault: () => void }
+    const slot = vi.fn()
+    const child = vi.fn((event: TestEvent) => event.preventDefault())
+    const result = mergeProps({ onClick: slot }, { onClick: child })
+    const event: TestEvent = {
+      defaultPrevented: false,
+      preventDefault() {
+        this.defaultPrevented = true
+      },
+    }
+
+    ;(result['onClick'] as (event: TestEvent) => void)(event)
+
+    expect(child).toHaveBeenCalledOnce()
+    expect(slot).not.toHaveBeenCalled()
+  })
+
   it('forwards handler arguments through the chain', () => {
     const slot = vi.fn()
     const child = vi.fn()
