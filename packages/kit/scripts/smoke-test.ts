@@ -14,7 +14,7 @@
 
 import type { StringMap } from '@praxis-kit/primitive'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -137,7 +137,17 @@ function main(): void {
     console.log(
       'smoke-test: installing tarball + peers (isolated fixture, no workspace hoisting) …',
     )
-    run('npm', ['install', tarballPath, ...PEERS, '--no-audit', '--no-fund'], fixture)
+    // Install each peer within the range the kit declares, not at npm `latest`: a consumer's
+    // package manager honours the range, so a bare name would test a combination no consumer gets
+    // (solid-js 2.0 hit exactly this — `latest` jumped past the `<2` cap). Peers the kit doesn't
+    // declare (`react-dom`) stay bare.
+    const { peerDependencies = {} } = JSON.parse(
+      readFileSync(join(KIT_DIR, 'package.json'), 'utf8'),
+    ) as { peerDependencies?: StringMap<string> }
+    const peerSpecs = PEERS.map((name) =>
+      peerDependencies[name] === undefined ? name : `${name}@${peerDependencies[name]}`,
+    )
+    run('npm', ['install', tarballPath, ...peerSpecs, '--no-audit', '--no-fund'], fixture)
 
     const checkFile = join(fixture, 'check.mjs')
     const importLines = ENTRIES.map(

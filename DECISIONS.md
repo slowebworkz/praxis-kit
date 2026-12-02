@@ -26,7 +26,7 @@ tag, flipping `packages/kit` off `private`, first publish) are done; the entries
 reasoning behind them.
 
 The live items are in **`## Open`**. Decisions below are historical and are not rewritten to match
-the current state.
+the current state
 ---
 
 ## Open
@@ -37,6 +37,22 @@ the current state.
 `scripts/generate-repo-state.ts` use them; `@ast-grep/cli` was removed). Open question: whether to
 move them into the `qa/*` packages that own the analysis, with only version ownership at the root
 via the catalog. Same for `type-fest`, which is still under review.
+
+### Solid 2 support — deferred; peer capped at `solid-js >=1.6 <2` (2026-12)
+
+`solid-js` 2.0 became npm `latest` after 2026-11-15. It moved `solid-js/web` to the separate
+`@solidjs/web` package, so `praxis-kit/solid` fails to import against it. The old peer range `>=1.6`
+accepted 2.x. The kit smoke test (`packages/kit/scripts/smoke-test.ts`) installed peers by bare
+name, so it picked up 2.0.4 and failed the release gate on every branch, unrelated PRs included
+(first hit on #281). The fix (`fix/solid-peer-v1`) caps the peer at `<2` in `packages/kit` and
+`adapters/solid`, and makes the smoke test install each peer within the kit's declared range.
+
+- **Any branch cut from `develop` before this fix lands fails `Verify (release gate)`** on the Solid
+  import. Rebase or merge `develop` in once the fix is merged; don't loosen the smoke test.
+- **The published `praxis-kit` 1.4.0 still declares `>=1.6`**, so 1.4.0 users on Solid 2 hit the
+  runtime import error. The fix ships in the next release.
+- **Open:** porting `adapters/solid` to Solid 2 (`@solidjs/web` plus any reactivity API changes).
+  Lift the `<2` cap only with that port, and add Solid 2 to the smoke test then.
 
 ## Resolved`** is
 
@@ -62,7 +78,7 @@ tag, flipping `packages/kit` off `private`, first publish) are done; the entries
 reasoning behind them.
 
 The live items are in **`## Open`**. Decisions below are historical and are not rewritten to match
-the current state.
+the current state
 ---
 
 ## Open
