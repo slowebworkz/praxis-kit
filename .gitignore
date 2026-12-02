@@ -24,3 +24,6 @@ CLAUDE.md
 # `pnpm pack` / `npm pack` output. Generated, ~MBs, never meant to be committed. The release smoke
 # test packs into a temp directory, but a manual `pnpm pack` in a package writes the tarball here.
 packages/*/*.tgz
+
+# Local pnpm readPackage hook and dependency override.
+.pnpmfile.cjs

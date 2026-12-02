@@ -280,6 +280,8 @@ overrides:
   vite: '>=8.2.4'
   '@vitest/mocker': ^4.1.12
 
+pnpmfileChecksum: sha256-xfwXuaZyj2uTCRAAyvlQVVTDRjsGfr9VIeN/AuH1z2s=
+
 importers:
 
   .:
@@ -430,8 +432,8 @@ importers:
         specifier: 'catalog:'
         version: 5.10.0
       universal-slots:
-        specifier: file:/tmp/universal-slots-0.2.0.tgz
-        version: file:../../../../tmp/universal-slots-0.2.0.tgz(@types/react@19.3.0)(preact@11.2.0)(react@19.3.1)
+        specifier: file:/Users/Shared/tmp/universal-slots-0.2.0.tgz
+        version: file:../../../tmp/universal-slots-0.2.0.tgz(@types/react@19.3.0)(preact@11.2.0)(react@19.3.1)
     devDependencies:
       '@praxis-kit/adapter-testing':
         specifier: workspace:*
@@ -491,8 +493,8 @@ importers:
         specifier: 'catalog:'
         version: 5.10.0
       universal-slots:
-        specifier: file:/tmp/universal-slots-0.2.0.tgz
-        version: file:../../../../tmp/universal-slots-0.2.0.tgz(@types/react@19.3.0)(preact@11.2.0)(react@19.3.1)
+        specifier: file:/Users/Shared/tmp/universal-slots-0.2.0.tgz
+        version: file:../../../tmp/universal-slots-0.2.0.tgz(@types/react@19.3.0)(preact@11.2.0)(react@19.3.1)
     devDependencies:
       '@playwright/experimental-ct-react':
         specifier: 'catalog:'
@@ -4191,8 +4193,8 @@ packages:
     resolution: {integrity: sha512-03KrMbjIFDWQR5RNPrSw3bd1r12JpyFQl9/yxjUbJtqkjmllqC5lFjZh6ujeuJCKr8EOQvRW872Oy/az+nLYxg==}
     engines: {node: '>=20.18.1'}
 
-  universal-slots@file:../../../../tmp/universal-slots-0.2.0.tgz:
-    resolution: {integrity: sha512-3mcZchtB3KuCK4UJvqQR1p2N4sBBmE/RRme59R95Ps7k5bAuQYsbKM4U7TwS8Q1zk6o5YDVmDE4yRxsVhp8q/A==, tarball: file:../../../../tmp/universal-slots-0.2.0.tgz}
+  universal-slots@file:../../../tmp/universal-slots-0.2.0.tgz:
+    resolution: {integrity: sha512-ze6ohWj4+KTlprr7AaNjPkTm4F9NG9shDDZ6aUA/A0unPoKMNMXGNX250LjCJQWnVyZApIxmby6+vtDkNdzb6A==, tarball: file:../../../tmp/universal-slots-0.2.0.tgz}
     version: 0.2.0
     peerDependencies:
       '@types/react': ^18.0.0 || ^19.0.0
@@ -7204,7 +7206,7 @@ snapshots:
 
   undici@7.30.1: {}
 
-  universal-slots@file:../../../../tmp/universal-slots-0.2.0.tgz(@types/react@19.3.0)(preact@11.2.0)(react@19.3.1):
+  universal-slots@file:../../../tmp/universal-slots-0.2.0.tgz(@types/react@19.3.0)(preact@11.2.0)(react@19.3.1):
     dependencies:
       remeda: 2.61.0
       type-fest: 5.10.0
