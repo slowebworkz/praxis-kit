@@ -209,6 +209,7 @@ The type-level categories in section 3 must mirror the **actual, already-shipped
 an invented ownership model:
 
 - `lib/adapter-utils/src/slot/merge-slot-props.ts`:
+
   ```ts
   export function mergeSlotProps(slotProps: AnyRecord, childProps: AnyRecord): AnyRecord {
     const merged: AnyRecord = { ...slotProps }
@@ -231,11 +232,13 @@ an invented ownership model:
     }
   }
   ```
+
   `iterate.forEachKey` (`@praxis-kit/foundation`, re-exported via `@praxis-kit/primitive`) is the
   actual, already-in-production key-iteration primitive this merge runs on — not a parallel utility
   this proposal needs to invent. Any future runtime tooling this proposal's type-level work
   motivates (e.g. a dev-mode collision warning) should reuse it the same way, for the same reason
   every other own-key walk in this codebase does.
+
 - `lib/adapter-utils/src/slot/policies.ts` holds `PROP_MERGE_POLICIES`, `policyHandlers`, and the
   concrete combinators (`chainHandlers`, `mergeClassNames`, `mergeStyles`) `applyMergePolicy`
   dispatches to.
@@ -415,7 +418,7 @@ exercise them without importing adapter types): mode extraction
 (`ContractProps<T, 'asChild' | 'render'>` still resolving correctly against the new generics) and
 `as`/polymorphism interaction (confirming the composed type doesn't reproduce the
 `'article' & 'div'` collapse-to-`never` failure the naive intersection workaround hit in finding
-#54's own addendum). Both should be validated at the real per-adapter implementation site before
+\#54's own addendum). Both should be validated at the real per-adapter implementation site before
 merge, as explicit follow-up checks — not assumed to pass by extension of this package-level spike.
 
 ## 8. Scope, risks, open questions
