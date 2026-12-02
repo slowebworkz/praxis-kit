@@ -27,6 +27,7 @@ reasoning behind them.
 
 The live items are in **`## Open`**. Decisions below are historical and are not rewritten to match
 the current state.
+
 ---
 
 ## Open
@@ -38,43 +39,21 @@ the current state.
 move them into the `qa/*` packages that own the analysis, with only version ownership at the root
 via the catalog. Same for `type-fest`, which is still under review.
 
-## Resolved`** is
+### Solid 2 support — deferred; peer capped at `solid-js >=1.6 <2` (2026-12)
 
-history, kept for the reasoning, not as current-state documentation. For current state, use these
-instead:
+`solid-js` 2.0 became npm `latest` after 2026-11-15. It moved `solid-js/web` to the separate
+`@solidjs/web` package, so `praxis-kit/solid` fails to import against it. The old peer range `>=1.6`
+accepted 2.x. The kit smoke test (`packages/kit/scripts/smoke-test.ts`) installed peers by bare
+name, so it picked up 2.0.4 and failed the release gate on every branch, unrelated PRs included
+(first hit on #281). The fix (`fix/solid-peer-v1`) caps the peer at `<2` in `packages/kit` and
+`adapters/solid`, and makes the smoke test install each peer within the kit's declared range.
 
-| Question                                                | Authoritative source                                                             |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| What's public, and how stable is it for 1.x?            | [`docs/api-stability.md`](docs/api-stability.md)                                 |
-| Which HTML/ARIA rules does the engine enforce, and why? | [`docs/accessibility/html-aria-audit.md`](docs/accessibility/html-aria-audit.md) |
-| How do I build a component?                             | [`GETTING_STARTED.md`](GETTING_STARTED.md), [`docs/`](docs/index.md)             |
-| Internal runtime pipeline                               | [`ARCHITECTURE.md`](ARCHITECTURE.md)                                             |
-
-**Current release:** `praxis-kit@1.4.0` on npm (public). History: `0.1.0` → `0.1.1` → `1.0.2` →
-`1.0.3` → `1.1.2` → `1.2.0` → `1.3.0` → `1.4.0`. **Current stability policy:** 1.x, beginning with
-1.0.2 — see `docs/api-stability.md`. **Integration branch:** `develop` (repository default). `main`
-tracks the last release and takes changes only through a pull request with CI green, admins
-included; `v*` tags are protected by a ruleset (see the 2026-11 entry at the end of this file).
-
-The architecture is frozen for the 1.x line: no new abstractions or tooling systems without a
-decision recorded here. Items below the historical entries that refer to 0.1 milestones (the 0.1.0
-tag, flipping `packages/kit` off `private`, first publish) are done; the entries are kept for the
-reasoning behind them.
-
-The live items are in **`## Open`**. Decisions below are historical and are not rewritten to match
-the current state.
----
-
-## Open
-
-### `qa/*` tooling ownership — deferred
-
-`jscpd`, `ts-morph` (and `@ast-grep/cli`) sit in the root `devDependencies` today, carried over from
-`../pk`. They are QA/analysis infrastructure, not root tooling — no root script invokes them. Next
-cleanup pass: move the `devDependency` declarations into the `qa/*` packages that actually use them
-(each referencing `catalog:`), leaving only version ownership at the root via the catalog. Same
-question applies to `jsdom` and `type-fest` once test/config packages exist that import them (both
-already pared back: `jsdom` dropped from root, `type-fest` under review).
+- **Any branch cut from `develop` before this fix lands fails `Verify (release gate)`** on the Solid
+  import. Rebase or merge `develop` in once the fix is merged; don't loosen the smoke test.
+- **The published `praxis-kit` 1.4.0 still declares `>=1.6`**, so 1.4.0 users on Solid 2 hit the
+  runtime import error. The fix ships in the next release.
+- **Open:** porting `adapters/solid` to Solid 2 (`@solidjs/web` plus any reactivity API changes).
+  Lift the `<2` cap only with that port, and add Solid 2 to the smoke test then.
 
 ## Resolved
 
@@ -2721,7 +2700,7 @@ plugin if it sets one, otherwise the direct partner's — and only when `compose
 because a partner whose props stay private contributes no props to flatten. Plugins are never
 combined and nested partners are never walked, so there is no flat-shape collision policy to define.
 
-**Scope and deferrals**
+#### Scope and deferrals
 
 - **React and Preact only; Svelte is a tracked follow-up.** Svelte keeps its own `FlattenLayout` in
   `resolved-slot-props.ts` (and its `LayoutKeyName` import). `ResolvedSlotProps<G>` receives only
@@ -2750,7 +2729,7 @@ let the Tailwind parity suites keep growing inside it. The adapter set is now co
 conformance contract" follow-up was waiting on — so the infrastructure moved to a first-class
 `testing/` workspace.
 
-**What landed**
+#### What landed
 
 - `testing/packages/*` is a pnpm workspace glob. Two packages: **`@praxis-kit/adapter-testing`**
   (conformance, a11y, SSR, hydration, performance and isolation suites plus the `ConformanceAdapter`
@@ -2763,7 +2742,7 @@ conformance contract" follow-up was waiting on — so the infrastructure moved t
 - `lib/adapter-utils` lost its `./testing` export, its `vitest` peer dependency and the eight
   conformance types. Nothing in production code referenced any of them.
 
-**Decisions**
+#### Decisions
 
 - **Only `testing/packages/*` is a workspace glob.** `testing/integration/` and `testing/e2e/` are
   reserved homes for repo-level suites with their own Vitest/Playwright config; they are not pnpm
@@ -2783,7 +2762,7 @@ conformance contract" follow-up was waiting on — so the infrastructure moved t
   `pnpm test:scripts` (also part of `pnpm check`), including mutation-checked cases for each rule: a
   regex scanner, a substring path test and a missing exemption each make the tests fail.
 
-**Deferred (deliberately)**
+#### Deferred (deliberately)
 
 - `test-utils`, `test-fixtures`, `test-matchers`, `component-testing`, `accessibility-testing` —
   created only when real reuse appears, not for organisational symmetry. The first `test-utils`
@@ -2793,7 +2772,7 @@ conformance contract" follow-up was waiting on — so the infrastructure moved t
   `tokensOf` that was once repeated across the Tailwind suites is already shared inside
   `tailwind-testing` (its doubled-backslash regex typo had recurred in four suites).
 
-**Follow-ups on the same branch**
+#### Follow-ups on the same branch
 
 - **`lib/playwright` → `testing/packages/playwright-testing`** (`@praxis-kit/playwright-testing`).
   Originally left out as "a separate concern", it is non-production test tooling (Playwright CT

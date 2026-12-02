@@ -24,7 +24,7 @@
     "type-fest": "catalog:"
   },
   "peerDependencies": {
-    "solid-js": ">=1.6"
+    "solid-js": ">=1.6 <2"
   },
   "devDependencies": {
     "@praxis-kit/adapter-testing": "workspace:*",
