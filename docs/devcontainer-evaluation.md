@@ -22,7 +22,8 @@ testing.
   runs `corepack install` from `packageManager`
 - React and Vue Playwright coverage: **resolved** — both use the same catalog-pinned Playwright on
   Chromium, so one install covers both
-- Rancher/Lima setup: documented; **not verified** (needs Docker)
+- Rancher/Lima setup: **verified** — context `rancher-desktop`, engine 29.9.2; `/Users/Shared/tmp`
+  is visible and writable in a container
 - Clean rebuild and volume ownership: **pending** Docker/Rancher access
 - Resource guidance: documented; no container limit imposed
 - Absolute tarball dependency: intentionally kept until the registry migration
@@ -42,21 +43,14 @@ testing.
 4. **Tarball validation.** `initialize.sh` reads `package/package.json` from the tarball and fails
    unless it is `universal-slots@0.2.0`. Manifests and `pnpm-lock.yaml` all reference
    `file:/Users/Shared/tmp/universal-slots-0.2.0.tgz`.
-5. **Playwright.** `@playwright/experimental-ct-react` and `-ct-vue` both come from the catalog
+5. **Rancher and bind mounts.** Verified 2026-12-03: `docker context show` reports
+   `rancher-desktop`, and `docker run --rm -v /Users/Shared/tmp:/Users/Shared/tmp alpine` lists the
+   tarball and can write to the directory.
+6. **Playwright.** `@playwright/experimental-ct-react` and `-ct-vue` both come from the catalog
    (`^1.62.1`, locked to 1.62.1) and both configs use only the `chromium` project. One
    `--only-shell chromium` install via either package serves both.
 
 ## Open Findings
-
-### 5. Rancher, Docker and bind mounts are unverified
-
-Docker is not reachable from the evaluation environment. On the macOS host:
-
-- `docker context use rancher-desktop && docker context show`
-- Confirm `/Users/Shared` is writable in Lima's `override.yaml`; restart Rancher after changes.
-- Smoke test:
-  `docker run --rm -v /Users/Shared/tmp:/Users/Shared/tmp alpine ls -la /Users/Shared/tmp`
-- Open `<root>` in VS Code, **Reopen in Container**, and check host and container paths.
 
 ### 7. Volume ownership and Corepack need a clean rebuild
 
@@ -104,7 +98,7 @@ repository by design and is not committed.
 1. ~~Choose a consistent workspace layout~~ — done (open the project root).
 2. ~~Add and verify the lifecycle scripts and `.devcontainer` host layout~~ — done.
 3. ~~Validate every bind-mount source and the tarball manifest before Docker starts~~ — done.
-4. Verify the Rancher Desktop context and Lima mount on the host (finding 5).
+4. ~~Verify the Rancher Desktop context and Lima mount on the host~~ — done.
 5. Rebuild from empty pnpm, Playwright and `node_modules` volumes; confirm every post-create stage
    (finding 7).
 6. Replace the absolute tarball dependency with a workspace or registry package.
@@ -141,6 +135,6 @@ pnpm test
 Run broad verification sequentially unless the configured Rancher Desktop VM has enough memory for
 parallel work.
 
-Remaining work: findings 5 and 7 (rebuild on Rancher Desktop), then moving `universal-slots` to a
+Remaining work: finding 7 (clean rebuild on Rancher Desktop), then moving `universal-slots` to a
 workspace or registry package. Full host setup is documented in
 [devcontainer.md](./devcontainer.md).
