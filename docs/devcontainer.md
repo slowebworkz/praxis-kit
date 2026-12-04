@@ -148,7 +148,8 @@ node --version
 pnpm --version
 pnpm install --frozen-lockfile
 pnpm check:testing-boundary
-pnpm typecheck
+# builds packages/kit first (qa/tree-shaking-tests resolves praxis-kit from its dist/), then typechecks
+pnpm build
 pnpm test
 pnpm test:pw
 ```

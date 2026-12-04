@@ -21,6 +21,10 @@ CLAUDE.md
 # versioned with the repo (also excluded by the global gitignore; kept explicit here).
 .vscode/
 
+# The Dev Container config lives beside the checkout (../.devcontainer); inside the container it is
+# bind-mounted read-only at ./.devcontainer for post-create.sh. Never commit that mounted copy.
+.devcontainer/
+
 # `pnpm pack` / `npm pack` output. Generated, ~MBs, never meant to be committed. The release smoke
 # test packs into a temp directory, but a manual `pnpm pack` in a package writes the tarball here.
 packages/*/*.tgz
