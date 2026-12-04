@@ -26,7 +26,7 @@
     "@praxis-kit/runtime": "workspace:*",
     "@praxis-kit/tailwind": "workspace:*",
     "type-fest": "catalog:",
-    "universal-slots": "file:/Users/Shared/tmp/universal-slots-0.2.0.tgz"
+    "universal-slots": "file:/Users/Shared/tmp/universal-slots-0.3.0.tgz"
   },
   "peerDependencies": {
     "react": ">=18"

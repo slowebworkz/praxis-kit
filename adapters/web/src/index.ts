@@ -8,3 +8,18 @@ export type {
 } from '@praxis-kit/core'
 export type { WebFactoryOptions, WebContractComponent } from './types/index'
 export type { ContractProps, GenericsOf } from './types/index'
+export { composeElement, composeSlottedChild } from 'universal-slots/web'
+export type {
+  AttributeValue,
+  CompositionHandle,
+  ComposeElementOptions,
+  DomCompositionLayer,
+  DomEventPolicy,
+  CompositionListener,
+  ListenerContribution,
+  ListenerValue,
+  EventContributions,
+  StyleContributions,
+  SlottedComposition,
+  SlottedCompositionOptions,
+} from 'universal-slots/web'
