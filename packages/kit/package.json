@@ -149,8 +149,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsdown && tsx scripts/postbuild.ts",
-    "dev": "tsdown --watch",
+    "build": "rm -rf dist && NODE_OPTIONS=--max-old-space-size=4096 tsdown && tsx scripts/postbuild.ts",
+    "dev": "NODE_OPTIONS=--max-old-space-size=4096 tsdown --watch",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm test:pack",
     "lint:pkg": "publint",
