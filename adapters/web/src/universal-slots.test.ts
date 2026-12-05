@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { composeElement, composeSlottedChild } from './index'
+import { createContractComponent } from './create-contract-component'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -80,5 +81,25 @@ describe('universal-slots web integration', () => {
 
     composition.dispose()
     expect(second.className).toBe('second')
+  })
+
+  it('releases host attributes on dispose after a pipeline re-run', async () => {
+    const Widget = createContractComponent({ tag: 'div', name: 'Widget' })
+    customElements.define('praxis-composed-host', Widget)
+    const host = document.createElement('praxis-composed-host')
+    document.body.appendChild(host)
+
+    const handle = composeElement(host, { attrs: { 'data-source': 'praxis' }, class: 'composed' })
+
+    // update() re-runs the pipeline, which reads every host attribute as input.
+    ;(host as HTMLElement & { update(): void }).update()
+    await new Promise<void>((resolve) => queueMicrotask(resolve))
+
+    expect(host.getAttribute('data-source')).toBe('praxis')
+    expect(host.classList.contains('composed')).toBe(true)
+
+    handle.dispose()
+    expect(host.getAttribute('data-source')).toBeNull()
+    expect(host.classList.contains('composed')).toBe(false)
   })
 })
