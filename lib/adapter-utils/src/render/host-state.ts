@@ -162,11 +162,13 @@ export function diffAndApplyAttributes(
   iterate.forEachEntry(attrs, (key, value) => {
     if (isNullish(value) || isFalse(value)) {
       host.removeAttribute(key)
-    } else if (isTrue(value)) {
-      host.setAttribute(key, '')
-      prevPipelineAttrs.add(key)
     } else {
-      host.setAttribute(key, String(value))
+      // Skip writes that wouldn't change the value. The pipeline re-reads every host attribute
+      // as input, so an unconditional write would re-assert attributes another owner placed
+      // (e.g. a universal-slots `composeElement` layer), which that owner reads as the host
+      // claiming them, and they'd then outlive the layer's dispose().
+      const next = isTrue(value) ? '' : String(value)
+      if (host.getAttribute(key) !== next) host.setAttribute(key, next)
       prevPipelineAttrs.add(key)
     }
   })
