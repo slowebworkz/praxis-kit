@@ -385,6 +385,9 @@ importers:
       type-fest:
         specifier: 'catalog:'
         version: 5.10.0
+      universal-slots:
+        specifier: file:/Users/Shared/tmp/universal-slots-0.3.0.tgz
+        version: file:../../../tmp/universal-slots-0.3.0.tgz(@types/react@19.3.0)(preact@11.2.0)(react@19.3.1)
     devDependencies:
       '@praxis-kit/adapter-testing':
         specifier: workspace:*
@@ -4197,7 +4200,7 @@ packages:
     engines: {node: '>=20.18.1'}
 
   universal-slots@file:../../../tmp/universal-slots-0.3.0.tgz:
-    resolution: {integrity: sha512-6Kom99vgL9wQemMr8mBn5HNPKNySv6CzMMKDWTRyI9n+aHJjDrBenZGewEysXMm4jiAWdRSwqYNU4QvqQQ1uSQ==, tarball: file:../../../tmp/universal-slots-0.3.0.tgz}
+    resolution: {integrity: sha512-dStEF/PtnVDaQD0FMWt9ivEcFRZ4d26S2Wmt6dUoCZptUY0JUfywqKomdLjiZeGXC7zo8Y0z88wEGn/AtWb/EQ==, tarball: file:../../../tmp/universal-slots-0.3.0.tgz}
     version: 0.3.0
     peerDependencies:
       '@types/react': ^18.0.0 || ^19.0.0
