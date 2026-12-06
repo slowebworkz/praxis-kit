@@ -1,21 +1,21 @@
 {
   "source/lit": {
-    "gzip": 20178
+    "gzip": 23725
   },
   "source/preact": {
-    "gzip": 21648
+    "gzip": 21942
   },
   "source/react": {
-    "gzip": 21971
+    "gzip": 22233
   },
   "source/react-legacy": {
-    "gzip": 21924
+    "gzip": 22182
   },
   "source/solid": {
-    "gzip": 20927
+    "gzip": 22022
   },
   "source/svelte": {
-    "gzip": 19223
+    "gzip": 20265
   },
   "source/tailwind": {
     "gzip": 5455
@@ -24,7 +24,7 @@
     "gzip": 21162
   },
   "source/web": {
-    "gzip": 20143
+    "gzip": 23672
   },
   "package/contract": {
     "gzip": 10121
