@@ -29,5 +29,3 @@ CLAUDE.md
 # test packs into a temp directory, but a manual `pnpm pack` in a package writes the tarball here.
 packages/*/*.tgz
 
-# Local pnpm readPackage hook and dependency override.
-.pnpmfile.cjs

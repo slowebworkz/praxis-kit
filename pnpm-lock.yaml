@@ -283,7 +283,7 @@ overrides:
   vite: '>=8.2.4'
   '@vitest/mocker': ^4.1.12
 
-pnpmfileChecksum: sha256-xfwXuaZyj2uTCRAAyvlQVVTDRjsGfr9VIeN/AuH1z2s=
+pnpmfileChecksum: sha256-dUiZjatD6GQVdHM4wyf7oS0x57dZLFMJTLq0f+nHXF4=
 
 importers:
 
