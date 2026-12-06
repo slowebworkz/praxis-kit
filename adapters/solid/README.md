@@ -68,6 +68,25 @@ to a function you call yourself, so _you_ decide what element renders them:
 
 `children` that isn't a function throws (`SlotValidator.assertRenderFn`).
 
+Spreading `props` last lets them overwrite your own `class` and handlers. To merge the two instead,
+use `composeProps`:
+
+```tsx
+import { composeProps } from 'praxis-kit/solid'
+
+const HomeLink = () => (
+  <Button asChild>
+    {(props) => <a {...composeProps(props, { href: '/home', class: 'link', onClick: track })} />}
+  </Button>
+)
+```
+
+Your props win, except that classes are joined, styles are merged, both handlers run (yours first)
+and both refs are called. Every prop stays reactive. Pass
+`{ eventPolicy: 'skip-source-on-default-prevented' }` as the third argument to skip the component's
+handler when yours calls `preventDefault`. Call `composeProps` once per render function, as above;
+props that first appear after it runs are not picked up.
+
 ---
 
 ## Exports
@@ -76,5 +95,6 @@ to a function you call yourself, so _you_ decide what element renders them:
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `createContractComponent`                                                                             | Factory: styling + ARIA enforcement + children validation    |
 | `SolidFactoryOptions` (type)                                                                          | Factory options with Solid-specific extensions               |
+| `composeProps`, `SolidCompositionOptions` (type)                                                      | Merge `asChild` props with your own (from `universal-slots`) |
 | `ContractProps<T>` (type)                                                                             | A built component's prop contract, recovered from `typeof X` |
 | `PolymorphicComponent`, `PolymorphicProps`, `ElementRef`, `ResolvedSlotProps`, `SlotRenderFn` (types) | Component / prop / slot shapes for typing wrappers           |

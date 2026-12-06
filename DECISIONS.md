@@ -27,6 +27,7 @@ reasoning behind them.
 
 The live items are in **`## Open`**. Decisions below are historical and are not rewritten to match
 the current state.
+
 ---
 
 ## Open
@@ -38,43 +39,54 @@ the current state.
 move them into the `qa/*` packages that own the analysis, with only version ownership at the root
 via the catalog. Same for `type-fest`, which is still under review.
 
-## Resolved`** is
+### `adapters/solid` — `compose.with` reactivity: one bug fixed, two limits open (2026-12)
 
-history, kept for the reasoning, not as current-state documentation. For current state, use these
-instead:
+**Fixed:** under `compose.with`, every prop except `class` froze at its first value. A changed
+`aria-label` or `data-*` attribute never reached the element, and swapping `onClick` stopped click
+handling entirely. Cause: `renderComposed` merged with `mergeSlotProps(withProps, domProps())` into
+a plain object, inside the partner's `asChild` callback, which runs once and untracked. Only `class`
+updated, because it had been given its own getter. Now merged with `composeProps` from
+`universal-slots/solid`, which returns one getter per key, and the primary's side is passed as
+`mergeProps(() => domProps())` so it keeps reading the memo. Pinned by
+`adapters/solid/src/compose-reactivity.test.tsx`.
 
-| Question                                                | Authoritative source                                                             |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| What's public, and how stable is it for 1.x?            | [`docs/api-stability.md`](docs/api-stability.md)                                 |
-| Which HTML/ARIA rules does the engine enforce, and why? | [`docs/accessibility/html-aria-audit.md`](docs/accessibility/html-aria-audit.md) |
-| How do I build a component?                             | [`GETTING_STARTED.md`](GETTING_STARTED.md), [`docs/`](docs/index.md)             |
-| Internal runtime pipeline                               | [`ARCHITECTURE.md`](ARCHITECTURE.md)                                             |
+Behaviour kept on purpose:
 
-**Current release:** `praxis-kit@1.4.0` on npm (public). History: `0.1.0` → `0.1.1` → `1.0.2` →
-`1.0.3` → `1.1.2` → `1.2.0` → `1.3.0` → `1.4.0`. **Current stability policy:** 1.x, beginning with
-1.0.2 — see `docs/api-stability.md`. **Integration branch:** `develop` (repository default). `main`
-tracks the last release and takes changes only through a pull request with CI green, admins
-included; `v*` tags are protected by a ruleset (see the 2026-11 entry at the end of this file).
+- `eventPolicy: 'skip-source-on-default-prevented'`, so the partner's handler is still skipped when
+  the primary's calls `preventDefault`. Same choice as React.
+- `ref` stays out of the composition and the primary's wins, as before. Both sides normally carry
+  the same ref, and `composeProps` calls both, which would run it twice.
 
-The architecture is frozen for the 1.x line: no new abstractions or tooling systems without a
-decision recorded here. Items below the historical entries that refer to 0.1 milestones (the 0.1.0
-tag, flipping `packages/kit` off `private`, first publish) are done; the entries are kept for the
-reasoning behind them.
+Behaviour that changed: `class` and `style` now merge with universal-slots' Solid rules, not
+`cn`/`mergeStyles`. Classes are de-duplicated and an object toggle set to `false` removes an earlier
+token. String styles are parsed and keys converted to kebab-case before merging, where a string
+style used to replace the other side whole. With a Praxis partner, the combined class resolver still
+owns `class`.
 
-The live items are in **`## Open`**. Decisions below are historical and are not rewritten to match
-the current state.
----
+**Open — keys added after mount are dropped.** `composeProps` collects the key list once. A prop key
+that is absent at mount and appears later (a conditional spread, say) never reaches the element.
+Values of keys present at mount update. This was already true before the fix. Fix either upstream
+(`composeProps` backed by a `Proxy`, as Solid's `mergeProps` does) or by re-running the composition
+when the primary's key set changes.
 
-## Open
+**Open — the partner's `onElement` never runs under `compose.with`.** The primary's `onElement` and
+the consumer's `ref` each run once, but the partner's hook is never called. Likely cause: the
+partner's `ref` (its `elementRef` wrapper) loses to the primary's in the merge. Also already true
+before the fix. Fixing it means calling both refs without running a shared one twice, for example
+skipping the second call when both sides hold the same function.
 
-### `qa/*` tooling ownership — deferred
+Both open items are `it.fails` cases in `compose-reactivity.test.tsx`. Each starts failing once
+fixed; flip it to `it` then.
 
-`jscpd`, `ts-morph` (and `@ast-grep/cli`) sit in the root `devDependencies` today, carried over from
-`../pk`. They are QA/analysis infrastructure, not root tooling — no root script invokes them. Next
-cleanup pass: move the `devDependency` declarations into the `qa/*` packages that actually use them
-(each referencing `catalog:`), leaving only version ownership at the root via the catalog. Same
-question applies to `jsdom` and `type-fest` once test/config packages exist that import them (both
-already pared back: `jsdom` dropped from root, `type-fest` under review).
+**Also in this change:**
+
+- `praxis-kit/solid` exports `composeProps` and its `SolidCompositionOptions` type, re-exported from
+  `universal-slots/solid`, as the web and lit adapters re-export their `universal-slots/web`
+  helpers. Plain `asChild` had no merge helper: spreading `props` let one side overwrite the other's
+  `class`, handlers and ref. The keys-added-after-mount limit above applies to it too. Covered by
+  `adapters/solid/src/universal-slots.test.tsx`.
+- The `solid-js` peer range is now `>=1.9` (was `>=1.6`), in `adapters/solid` and `packages/kit`,
+  matching `universal-slots`' own `solid-js` peer range. The workspace already tested against 1.9.
 
 ## Resolved
 

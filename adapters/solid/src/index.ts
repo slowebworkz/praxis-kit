@@ -15,3 +15,5 @@ export type {
   ResolvedSlotProps,
   SlotRenderFn,
 } from './types'
+export { composeProps } from 'universal-slots/solid'
+export type { SolidCompositionOptions } from 'universal-slots/solid'

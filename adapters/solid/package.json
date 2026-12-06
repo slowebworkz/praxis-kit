@@ -21,10 +21,11 @@
     "@praxis-kit/diagnostics": "workspace:*",
     "@praxis-kit/guards": "workspace:*",
     "@praxis-kit/primitive": "workspace:*",
-    "type-fest": "catalog:"
+    "type-fest": "catalog:",
+    "universal-slots": "file:/Users/Shared/tmp/universal-slots-0.3.0.tgz"
   },
   "peerDependencies": {
-    "solid-js": ">=1.6"
+    "solid-js": ">=1.9"
   },
   "devDependencies": {
     "@praxis-kit/adapter-testing": "workspace:*",

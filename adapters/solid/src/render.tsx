@@ -3,7 +3,6 @@ import {
   composeStyleProps,
   filterOwnedProps,
   mergeCompositionClassNames,
-  mergeSlotProps,
   resolveNormalizedProps,
 } from '@praxis-kit/adapter-utils'
 import type { ClassPipelineFn } from '@praxis-kit/styling'
@@ -13,6 +12,7 @@ import { isString } from '@praxis-kit/guards'
 import { createEffect, createMemo, mergeProps, splitProps, untrack } from 'solid-js'
 import type { ValidComponent } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
+import { composeProps } from 'universal-slots/solid'
 import type { SlotValidator } from './slot'
 import type {
   FilterPredicate,
@@ -238,18 +238,38 @@ export function renderComposed<TProps extends KnownProps>(
               ),
             )
           : undefined
-        const slotProps = mergeSlotProps(withProps, domProps())
-        // `tryRenderAsChild` executes its render callback untracked. Keep the composed class as a
-        // getter instead of eagerly evaluating `composedClass()` here, so Solid's DOM-prop spread
-        // can track class changes and update the mounted element without rerunning the callback.
-        const finalProps = composedClass
-          ? {
-              ...slotProps,
-              get class() {
-                return composedClass()
-              },
-            }
-          : slotProps
+        // The partner runs this callback untracked (`tryRenderAsChild`), once. Every value handed
+        // to the spread below must therefore stay a live getter: `composeProps` gives one getter
+        // per key that reads both sides on access, and `mergeProps(() => domProps())` keeps this
+        // component's own side reading the memo. Merging into a plain object here froze every
+        // prop but `class` at its first value.
+        //
+        // `ref` stays out of the composition. Both sides normally carry the same ref (this
+        // component forwards its own to the partner), and `composeProps` calls both refs, which
+        // would run it twice. This component's ref wins, as before.
+        const [, partnerProps] = splitProps(withProps, ['ref'])
+        const [ownRef, ownProps] = splitProps(
+          mergeProps(() => domProps()),
+          ['ref'],
+        )
+        const composed = composeProps(partnerProps, ownProps, {
+          eventPolicy: 'skip-source-on-default-prevented',
+        })
+        const finalProps = mergeProps(
+          composed,
+          {
+            get ref() {
+              return ownRef.ref
+            },
+          },
+          composedClass
+            ? {
+                get class() {
+                  return composedClass()
+                },
+              }
+            : {},
+        )
 
         return (
           <Dynamic
