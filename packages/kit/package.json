@@ -168,7 +168,7 @@
     "preact": ">=10.11",
     "react": ">=18",
     "solid-js": ">=1.9",
-    "svelte": ">=5",
+    "svelte": ">=5.33.5",
     "typescript": ">=5",
     "vite": ">=5",
     "vue": ">=3.4"
@@ -224,6 +224,7 @@
     "tsdown": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
+    "universal-slots": "catalog:",
     "unplugin-solid": "catalog:",
     "vite": "catalog:",
     "vue": "catalog:"

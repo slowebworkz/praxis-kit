@@ -6,12 +6,13 @@
  * Its `<script>` block imports helpers from `@praxis-kit/core` / `@praxis-kit/primitive` /
  * `@praxis-kit/guards` / `@praxis-kit/adapter-utils` and types from `./types` — all
  * workspace-internal (`private: true`) modules that are never published, so those specifiers
- * cannot resolve in a consumer project.
+ * cannot resolve in a consumer project — and `composeProps` from `universal-slots/svelte`, which
+ * `praxis-kit` bundles rather than depends on.
  *
  * This module re-exports the runtime helpers (and the two structural type aliases) that block
  * imports from `@praxis-kit/core` / `@praxis-kit/primitive` / `@praxis-kit/guards` /
- * `@praxis-kit/adapter-utils`. `postbuild.ts` rewrites those specifiers in the copied
- * `.svelte` to `./_polymorphic-runtime.js` (this file, built as a bundled
+ * `@praxis-kit/adapter-utils` / `universal-slots/svelte`. `postbuild.ts` rewrites those
+ * specifiers in the copied `.svelte` to `./_polymorphic-runtime.js` (this file, built as a bundled
  * `svelte/_polymorphic-runtime` entry — not a public subpath, reachable only by relative path from
  * the sibling `.svelte`, the same pattern as `_shared/diagnostics`).
  *
@@ -32,10 +33,10 @@ export {
   applyFilter,
   filterAllPropsForPartner,
   filterOwnedProps,
-  mergeClassNames,
-  mergeSlotProps,
   resolveNormalizedProps,
 } from '@praxis-kit/adapter-utils'
+// Bundled in, not left external: `praxis-kit` doesn't depend on `universal-slots` at runtime.
+export { composeProps } from 'universal-slots/svelte'
 
 // Structural aliases (`ElementType` is a string union; `IntrinsicProps` is `AnyRecord & {…}`) —
 // safe to carry as a bundled copy, unlike the runtime types above.

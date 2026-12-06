@@ -1,4 +1,8 @@
 export { createContractComponent } from './create-contract-component'
+// Merges an `asChild` snippet's props with the target's own; the web, lit and solid adapters
+// re-export their universal-slots helpers the same way.
+export { composeProps } from 'universal-slots/svelte'
+export type { SvelteCompositionOptions } from 'universal-slots/svelte'
 export type {
   FactoryOptions,
   ElementType,

@@ -61,6 +61,7 @@ const POLYMORPHIC_IMPORT_REWRITES: ReadonlyArray<readonly [from: string, to: str
   ['@praxis-kit/primitive', POLYMORPHIC_RUNTIME_SPECIFIER],
   ['@praxis-kit/guards', POLYMORPHIC_RUNTIME_SPECIFIER],
   ['@praxis-kit/adapter-utils', POLYMORPHIC_RUNTIME_SPECIFIER],
+  ['universal-slots/svelte', POLYMORPHIC_RUNTIME_SPECIFIER],
   ['./types', './index.js'],
 ]
 const POLYMORPHIC_RESOLVABLE_SPECIFIERS = new Set([

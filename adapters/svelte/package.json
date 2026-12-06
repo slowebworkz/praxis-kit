@@ -22,10 +22,11 @@
     "@praxis-kit/guards": "workspace:*",
     "@praxis-kit/primitive": "workspace:*",
     "@praxis-kit/tailwind": "workspace:*",
-    "type-fest": "catalog:"
+    "type-fest": "catalog:",
+    "universal-slots": "catalog:"
   },
   "peerDependencies": {
-    "svelte": ">=5"
+    "svelte": ">=5.33.5"
   },
   "devDependencies": {
     "@praxis-kit/adapter-testing": "workspace:*",

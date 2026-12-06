@@ -67,7 +67,9 @@ export `composeElement` and `composeSlottedChild` (with their types), re-exporte
 `universal-slots/web`, to compose attributes, classes, styles, properties and listeners onto an
 element in place. **Svelte** returns a bundle (not a component), rendered through
 `Polymorphic.svelte`, so it exports `BuiltRuntime` / `GenericsOf` / `ResolvedSlotProps` for typing
-that bundle and its `asChild` snippet rather than `ContractProps`.
+that bundle and its `asChild` snippet rather than `ContractProps`. Like Solid, it exports
+`composeProps` (and its `SvelteCompositionOptions` type), re-exported from `universal-slots/svelte`,
+to merge that snippet's props with its own.
 
 The `createContractComponent` / `FactoryOptions` contract is **frozen for 1.x** (architecture
 freeze). See [ARCHITECTURE.md](../ARCHITECTURE.md).

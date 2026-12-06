@@ -23,11 +23,10 @@
     applyFilter,
     filterOwnedProps,
     filterAllPropsForPartner,
-    mergeClassNames,
-    mergeSlotProps,
     resolveNormalizedProps,
   } from '@praxis-kit/adapter-utils'
   import type { Snippet } from 'svelte'
+  import { composeProps as composeSlotProps } from 'universal-slots/svelte'
   import Polymorphic from './Polymorphic.svelte'
   import type {
     PolymorphicComponentProps,
@@ -126,29 +125,33 @@
     }
   }
 
-  // `mergeSlotProps` special-cases `className` (React/Preact's prop name) for concatenation —
-  // Svelte (like Solid and Vue) uses `class` instead, which would otherwise fall through
-  // `mergeSlotProps`'s own policy as an ordinary "child wins" key rather than concatenating.
-  // Used by the `compose` branch below, which (unlike Vue's native `cloneVNode` merge) has to
-  // merge these prop bags itself.
-  function mergeComposedProps(withProps: UnknownProps, innerProps: UnknownProps): UnknownProps {
-    const merged = mergeSlotProps(withProps, innerProps)
-    const mergedClass = mergeClassNames(
-      (withProps as ResolvedAttributes)['class'],
-      (innerProps as ResolvedAttributes)['class'],
-    )
-    return { ...merged, ...(mergedClass && { class: mergedClass }) }
-  }
-
+  // Merges the `compose.with` partner's handed-back props (the source) with this component's own
+  // (the target) through universal-slots' Svelte rules, which the `compose` branch below needs
+  // because Svelte has no clone step to merge them (unlike Vue's `cloneVNode`). Target props win;
+  // `on` + lowercase handlers run target first, and the partner's is skipped once the target's
+  // calls `preventDefault`, as in the React and Solid adapters; `style` objects and strings merge
+  // into one declaration string; classes are de-duplicated.
+  //
+  // `toElement`: the partner hands back caller-cased keys (its `asChild` props skip
+  // `normalizeEventKeys`), so an element target lowercases them here as `buildDomProps` does for
+  // this component's own, or a partner `onClick` would neither chain nor fire. A component target
+  // keeps both sides as authored, so a camelCase key there is an ordinary prop (target wins).
+  //
   // Combined composition styling replaces, rather than concatenates, the partner's own class.
-  function composeProps(withProps: UnknownProps, innerProps: UnknownProps): UnknownProps {
-    if (!composing) return mergeComposedProps(withProps, innerProps)
-    const { class: _partnerClass, ...partnerRest } = withProps as ResolvedAttributes
+  function composeWithPartner(
+    withProps: UnknownProps,
+    innerProps: UnknownProps,
+    toElement: boolean,
+  ): UnknownProps {
+    const source = toElement ? normalizeEventKeys(withProps) : withProps
+    const options = { eventPolicy: 'skip-source-on-default-prevented' } as const
+    if (!composing) return composeSlotProps(source, innerProps, options) as UnknownProps
+    const { class: _partnerClass, ...partnerRest } = source as ResolvedAttributes
     const { class: _innerClass, ...innerRest } = innerProps as ResolvedAttributes
     return {
-      ...mergeSlotProps(partnerRest as UnknownProps, innerRest as UnknownProps),
+      ...composeSlotProps(partnerRest, innerRest, options),
       ...(composedClass !== undefined && { class: composedClass }),
-    }
+    } as UnknownProps
   }
 
   const tag = $derived(bundle.runtime.resolveTag(asProp as ElementType | undefined))
@@ -255,8 +258,8 @@
     Svelte has no clone step to piggyback on (unlike React/Preact/Vue's `cloneElement`/
     `cloneVNode`), so this synthesizes the same shape natively: `With` always renders through its
     own `asChild` render-callback mode, and the callback — this component's own normal-mode
-    output — merges `With`'s handed-back slot props onto itself via `mergeComposedProps`, the
-    same policy `mergeSlotProps` already gives every other adapter.
+    output — merges `With`'s handed-back slot props onto itself via `composeWithPartner`
+    (universal-slots' Svelte composition).
 
     `ownChildren` captures the real, script-level `children` *before* the nested `{#snippet
     children(...)}` block below declares its own same-named binding for `With`'s own asChild
@@ -282,13 +285,13 @@
         <svelte:element
           this={tag}
           bind:this={hostEl}
-          {...composeProps(withProps as UnknownProps, domProps)}
+          {...composeWithPartner(withProps as UnknownProps, domProps, true)}
         >
           {@render (ownChildren as Snippet | undefined)?.()}
         </svelte:element>
       {:else}
         {@const Comp = tag}
-        <Comp {...composeProps(withProps as UnknownProps, buildSlotProps(filteredProps, resolvedClass))}>
+        <Comp {...composeWithPartner(withProps as UnknownProps, buildSlotProps(filteredProps, resolvedClass), false)}>
           {@render (ownChildren as Snippet | undefined)?.()}
         </Comp>
       {/if}
