@@ -83,11 +83,11 @@ function copyPolymorphicSvelte(): void {
       .replaceAll(`from "${spec}"`, `from "${target}"`)
   }
 
-  // Any remaining bare `@praxis-kit/*` or `./`-relative import in the copied file that isn't one
-  // of the rewrite targets would be unresolvable for a consumer — fail the build rather than ship.
-  const leaked = [...rewritten.matchAll(/from\s+['"]((?:@praxis-kit\/|\.\/)[^'"]+)['"]/g)]
+  // Any remaining import in the copied file that isn't a rewrite target or `svelte` itself (the
+  // consumer's own peer) would be unresolvable for a consumer — fail the build rather than ship.
+  const leaked = [...rewritten.matchAll(/from\s+['"]([^'"]+)['"]/g)]
     .map((m) => m[1] as string)
-    .filter((s) => !POLYMORPHIC_RESOLVABLE_SPECIFIERS.has(s))
+    .filter((s) => !POLYMORPHIC_RESOLVABLE_SPECIFIERS.has(s) && !/^svelte(?:\/|$)/.test(s))
   if (leaked.length > 0) {
     throw new Error(
       `postbuild: FAILED — Polymorphic.svelte still imports unpublishable specifiers after ` +
@@ -96,8 +96,40 @@ function copyPolymorphicSvelte(): void {
     )
   }
 
+  assertRuntimeExports(rewritten)
   writeFileSync(join(DIST, 'svelte', 'Polymorphic.svelte'), rewritten)
   console.log('postbuild: copied Polymorphic.svelte into dist/svelte/ (imports rewritten)')
+}
+
+// A rewritten specifier only resolves if the runtime entry also exports every value the component
+// imports from it. Missing names compile but fail when a consumer loads the component ("does not
+// provide an export named …"), which is how 1.4.0 shipped, so check names against the built entry.
+function assertRuntimeExports(component: string): void {
+  const runtime = readFileSync(join(DIST, 'svelte', '_polymorphic-runtime.js'), 'utf8')
+  const exported = new Set(
+    [...runtime.matchAll(/export\s*\{([^}]*)\}/g)].flatMap((m) =>
+      (m[1] as string).split(',').map(
+        (s) =>
+          s
+            .trim()
+            .split(/\s+as\s+/)
+            .pop() as string,
+      ),
+    ),
+  )
+  const escaped = POLYMORPHIC_RUNTIME_SPECIFIER.replaceAll('.', '\\.')
+  const imports = new RegExp(`import\\s+\\{([^}]*)\\}\\s+from\\s+['"]${escaped}['"]`, 'g')
+  const missing = [...component.matchAll(imports)]
+    .flatMap((m) => (m[1] as string).split(','))
+    .map((s) => s.trim().split(/\s+as\s+/)[0] as string)
+    .filter((name) => name !== '' && !exported.has(name))
+  if (missing.length > 0) {
+    throw new Error(
+      `postbuild: FAILED — Polymorphic.svelte imports ${missing.join(', ')} from ` +
+        `${POLYMORPHIC_RUNTIME_SPECIFIER}, which doesn't export them. Re-export them from ` +
+        `packages/kit/svelte-polymorphic-runtime.ts.`,
+    )
+  }
 }
 
 function discoverDistFiles(): string[] {
