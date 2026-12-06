@@ -62,10 +62,12 @@ there. **Solid** takes a different, non-`Slottable` approach to the same composi
 `asChild` with a render-prop function as `children` (see the Solid adapter's own README), so it
 exports no `Slottable` at all. Instead it exports `composeProps` (and its `SolidCompositionOptions`
 type), re-exported from `universal-slots/solid`, to merge those props with the render function's
-own. **Lit and Web** take no `as` / `asChild` and their SSR helper is `renderContractToString`.
-**Svelte** returns a bundle (not a component), rendered through `Polymorphic.svelte`, so it exports
-`BuiltRuntime` / `GenericsOf` / `ResolvedSlotProps` for typing that bundle and its `asChild` snippet
-rather than `ContractProps`.
+own. **Lit and Web** take no `as` / `asChild` and their SSR helper is `renderContractToString`. Both
+export `composeElement` and `composeSlottedChild` (with their types), re-exported from
+`universal-slots/web`, to compose attributes, classes, styles, properties and listeners onto an
+element in place. **Svelte** returns a bundle (not a component), rendered through
+`Polymorphic.svelte`, so it exports `BuiltRuntime` / `GenericsOf` / `ResolvedSlotProps` for typing
+that bundle and its `asChild` snippet rather than `ContractProps`.
 
 The `createContractComponent` / `FactoryOptions` contract is **frozen for 1.x** (architecture
 freeze). See [ARCHITECTURE.md](../ARCHITECTURE.md).

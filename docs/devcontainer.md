@@ -1,11 +1,11 @@
 # Praxis Kit Dev Container setup
 
 This setup supports macOS with Rancher Desktop and the Moby engine. It uses a Linux Node 24
-environment and preserves `/Users/Shared` paths used by local package tarballs.
+environment and mounts `/Users/Shared/tmp` in place, for testing local package builds.
 
 ## Fixed host layout
 
-Use the following layout for the current local `universal-slots` integration:
+Use the following layout:
 
 ```text
 /Users/Shared/Projects2/praxis-kit/repo
@@ -13,7 +13,6 @@ Use the following layout for the current local `universal-slots` integration:
 /Users/Shared/Projects2/praxis-kit/.vscode
 /Users/Shared/Projects2/praxis-kit/CLAUDE.md
 /Users/Shared/Projects2/bin/repo-tools.sh
-/Users/Shared/tmp/universal-slots-0.2.0.tgz
 ```
 
 Open **`/Users/Shared/Projects2/praxis-kit`** (the project root, not `repo/`) in VS Code and choose
@@ -23,9 +22,8 @@ the container only `repo/` is mounted (as the workspace), plus a read-only copy 
 at `repo/.devcontainer` for `post-create.sh`. The empty `repo/.devcontainer` directory on the host
 is just that mount point: don't put files in it.
 
-The Dev Container mount paths are derived from `localWorkspaceFolder`. The external tarball path is
-intentionally fixed in package manifests and the pnpm lockfile until the dependency moves to a
-workspace or registry package.
+The Dev Container mount paths are derived from `localWorkspaceFolder`. `universal-slots` installs
+from npm, so no local tarball is needed.
 
 ## One-time host setup
 
@@ -56,7 +54,6 @@ test -f /Users/Shared/Projects2/praxis-kit/.devcontainer/post-create.sh
 test -f /Users/Shared/Projects2/praxis-kit/CLAUDE.md
 test -f /Users/Shared/Projects2/bin/repo-tools.sh
 test -f "$HOME/.gitignore_global"
-test -f /Users/Shared/tmp/universal-slots-0.2.0.tgz
 ```
 
 6. Create local editor state and scratch storage if absent:
@@ -68,32 +65,16 @@ chmod +x /Users/Shared/Projects2/praxis-kit/.devcontainer/initialize.sh
 
 The `initializeCommand` performs these checks automatically before Docker creates the container.
 
-## External tarball
+## Testing an unpublished `universal-slots`
 
-The current local package is:
-
-```text
-/Users/Shared/tmp/universal-slots-0.2.0.tgz
-```
-
-It must contain a valid `universal-slots@0.2.0` package. The React and Preact manifests and pnpm
-lockfile must use the same package name and path. Before opening or rebuilding the Dev Container:
+`universal-slots` comes from npm through the `pnpm-workspace.yaml` catalog. To try an unpublished
+build, pack it into `/Users/Shared/tmp` and point the opt-in `.pnpmfile.cjs` local override at it:
 
 ```sh
-tar -xOf /Users/Shared/tmp/universal-slots-0.2.0.tgz package/package.json
+UNIVERSAL_SLOTS_PATH=/Users/Shared/tmp/universal-slots-<version>.tgz pnpm install --no-frozen-lockfile
 ```
 
-After re-packing, refresh the lockfile from inside the container:
-
-```sh
-pnpm install
-```
-
-Then review and commit lockfile changes when appropriate.
-
-For normal development, the repository supports the opt-in `.pnpmfile.cjs` local override. Set
-`UNIVERSAL_SLOTS_PATH` only outside CI and install without frozen mode. Do not commit the resulting
-local lockfile or manifest changes.
+Only do this outside CI. Don't commit the resulting lockfile or manifest changes.
 
 ## Container setup stages
 
@@ -102,11 +83,9 @@ safe for Git.
 
 `postCreateCommand` runs explicit stages:
 
-1. Verify the external tarball is readable (`initialize.sh` already checked on the host that it is
-   `universal-slots@0.2.0`).
-2. Install the pnpm version pinned by `package.json#packageManager` (`corepack install`).
-3. Install dependencies with the frozen lockfile.
-4. Provision the Playwright Chromium headless shell as a separate optional stage.
+1. Install the pnpm version pinned by `package.json#packageManager` (`corepack install`).
+2. Install dependencies with the frozen lockfile.
+3. Provision the Playwright Chromium headless shell as a separate optional stage.
 
 Fatal setup errors stop setup with a failing stage summary. Playwright provisioning failures are
 reported separately so they do not masquerade as dependency-install failures.

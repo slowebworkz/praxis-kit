@@ -17,7 +17,8 @@ testing.
 - `postCreateCommand` path: **fixed** — now runs the read-only in-container copy at
   `repo/.devcontainer/post-create.sh`; the old path was not mounted in the container
 - Host-source validation: **verified** — `initialize.sh` passes against the current host
-- Tarball validation: **fixed** — manifest name and version are checked (`universal-slots@0.2.0`)
+- Tarball validation: **retired** — `universal-slots` installs from npm (0.4.0) since 2026-12-06;
+  the `initialize.sh` / `post-create.sh` tarball checks should be removed
 - Corepack: **fixed** — `post-create.sh` no longer re-runs an unprivileged `corepack enable`; it
   runs `corepack install` from `packageManager`
 - React and Vue Playwright coverage: **resolved** — both use the same catalog-pinned Playwright on
@@ -26,7 +27,7 @@ testing.
   is visible and writable in a container
 - Clean rebuild and volume ownership: **pending** Docker/Rancher access
 - Resource guidance: documented; no container limit imposed
-- Absolute tarball dependency: intentionally kept until the registry migration
+- Absolute tarball dependency: **resolved** — replaced by the npm release on 2026-12-06
 
 ## Resolved Findings
 
@@ -40,12 +41,12 @@ testing.
 3. **Sibling host sources.** `<root>/.vscode`, `<root>/CLAUDE.md`, `Projects2/bin/repo-tools.sh` and
    `~/.gitignore_global` all exist. `initialize.sh` creates `.vscode` and `/Users/Shared/tmp` when
    absent and fails with a path-specific error for everything else.
-4. **Tarball validation.** `initialize.sh` reads `package/package.json` from the tarball and fails
-   unless it is `universal-slots@0.2.0`. Manifests and `pnpm-lock.yaml` all reference
-   `file:/Users/Shared/tmp/universal-slots-0.2.0.tgz`.
+4. **Tarball validation.** `initialize.sh` read `package/package.json` from the tarball and failed
+   unless it was `universal-slots@0.2.0`. Retired on 2026-12-06: manifests now take
+   `universal-slots` from the catalog (`^0.4.0`, from npm), so the check should be removed.
 5. **Rancher and bind mounts.** Verified 2026-12-03: `docker context show` reports
-   `rancher-desktop`, and `docker run --rm -v /Users/Shared/tmp:/Users/Shared/tmp alpine` lists the
-   tarball and can write to the directory.
+   `rancher-desktop`, and `docker run --rm -v /Users/Shared/tmp:/Users/Shared/tmp alpine` can list
+   and write to the directory.
 6. **Playwright.** `@playwright/experimental-ct-react` and `-ct-vue` both come from the catalog
    (`^1.62.1`, locked to 1.62.1) and both configs use only the `chromium` project. One
    `--only-shell chromium` install via either package serves both.
@@ -85,8 +86,8 @@ repository by design and is not committed.
 - The repository checkout is mounted at the same absolute path inside and outside the container.
 - Linux `node_modules` is isolated from host-native dependencies using a named volume.
 - The pnpm store is shared through a stable named volume.
-- `/Users/Shared/tmp` is mounted in place, not over container `/tmp`, preserving tarball behavior.
-- `/Users/Shared/tmp` is writable for packing and installing local tarballs.
+- `/Users/Shared/tmp` is mounted in place, not over container `/tmp`, and is writable for packing
+  local builds to test through the `.pnpmfile.cjs` override.
 - Editor state, utility scripts, setup scripts, Claude documentation, and global Git ignores are
   mounted read-only where appropriate.
 - The remote user is `node`, matching ownership for Linux dependency files.
@@ -101,7 +102,8 @@ repository by design and is not committed.
 4. ~~Verify the Rancher Desktop context and Lima mount on the host~~ — done.
 5. Rebuild from empty pnpm, Playwright and `node_modules` volumes; confirm every post-create stage
    (finding 7).
-6. Replace the absolute tarball dependency with a workspace or registry package.
+6. ~~Replace the absolute tarball dependency with a workspace or registry package~~ — done
+   (`universal-slots@^0.4.0` from npm).
 
 ## Clean-Setup Checklist
 
@@ -116,7 +118,6 @@ test -f /Users/Shared/Projects2/praxis-kit/CLAUDE.md
 test -f /Users/Shared/Projects2/bin/repo-tools.sh
 test -f "$HOME/.gitignore_global"
 test -d /Users/Shared/tmp
-test -f /Users/Shared/tmp/universal-slots-0.2.0.tgz
 docker context show
 docker info
 ```
@@ -136,6 +137,5 @@ pnpm test
 Run broad verification sequentially unless the configured Rancher Desktop VM has enough memory for
 parallel work.
 
-Remaining work: finding 7 (clean rebuild on Rancher Desktop), then moving `universal-slots` to a
-workspace or registry package. Full host setup is documented in
+Remaining work: finding 7 (clean rebuild on Rancher Desktop). Full host setup is documented in
 [devcontainer.md](./devcontainer.md).
