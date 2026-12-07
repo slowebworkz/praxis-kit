@@ -1,30 +1,30 @@
 {
   "source/aria-only": {
-    "gzip": 21930
+    "gzip": 22206
   },
   "source/contracts-only": {
-    "gzip": 21997
+    "gzip": 22271
   },
   "source/full-runtime": {
-    "gzip": 22149
+    "gzip": 22422
   },
   "source/minimal-polymorphic": {
-    "gzip": 21952
+    "gzip": 22234
   },
   "source/pk2-engine-only": {
     "gzip": 793
   },
   "source/polymorphic-validation": {
-    "gzip": 21949
+    "gzip": 22227
   },
   "source/preact-minimal": {
-    "gzip": 21641
+    "gzip": 21965
   },
   "source/react-minimal": {
-    "gzip": 21952
+    "gzip": 22234
   },
   "source/solid-minimal": {
-    "gzip": 20923
+    "gzip": 22032
   },
   "source/svelte-minimal": {
     "gzip": 19226
@@ -54,16 +54,16 @@
     "gzip": 6871
   },
   "package/lit-minimal": {
-    "gzip": 20156
+    "gzip": 20171
   },
   "package/preact-minimal": {
-    "gzip": 22188
+    "gzip": 22497
   },
   "package/react-minimal": {
-    "gzip": 22501
+    "gzip": 22798
   },
   "package/solid-minimal": {
-    "gzip": 21556
+    "gzip": 22685
   },
   "package/utils-only": {
     "gzip": 118
@@ -72,6 +72,6 @@
     "gzip": 21685
   },
   "package/web-minimal": {
-    "gzip": 20128
+    "gzip": 20147
   }
 }

@@ -88,10 +88,17 @@ catalog:
   type-fest: ^5.10.0
   typescript: ^6.0.3
   typescript-eslint: 8.72.2
+  # Slot-prop merging for the react, preact, solid, web and lit adapters
+  universal-slots: ^0.4.0
   vite: ^8.3.6
   vite-plugin-solid: ^2.11.14
   vitest: ^4.1.11
   vue: ^3.5.44
+
+# Published 2026-12-06, inside the minimum release age; pnpm added this on install.
+# Drop the entry once 0.4.0 ages past the gate.
+minimumReleaseAgeExclude:
+  - universal-slots@0.4.0
 
 overrides:
   # Security-advisory floors. Verified against the GitHub Advisory DB on

@@ -39,6 +39,104 @@ the current state.
 move them into the `qa/*` packages that own the analysis, with only version ownership at the root
 via the catalog. Same for `type-fest`, which is still under review.
 
+### `adapters/solid` — `compose.with` reactivity: one bug fixed, two limits open (2026-12)
+
+**Fixed:** under `compose.with`, every prop except `class` froze at its first value. A changed
+`aria-label` or `data-*` attribute never reached the element, and swapping `onClick` stopped click
+handling entirely. Cause: `renderComposed` merged with `mergeSlotProps(withProps, domProps())` into
+a plain object, inside the partner's `asChild` callback, which runs once and untracked. Only `class`
+updated, because it had been given its own getter. Now merged with `composeProps` from
+`universal-slots/solid`, which returns one getter per key, and the primary's side is passed as
+`mergeProps(() => domProps())` so it keeps reading the memo. Pinned by
+`adapters/solid/src/compose-reactivity.test.tsx`.
+
+Behaviour kept on purpose:
+
+- `eventPolicy: 'skip-source-on-default-prevented'`, so the partner's handler is still skipped when
+  the primary's calls `preventDefault`. Same choice as React.
+- `ref` stays out of the composition and the primary's wins, as before. Both sides normally carry
+  the same ref, and `composeProps` calls both, which would run it twice.
+
+Behaviour that changed: `class` and `style` now merge with universal-slots' Solid rules, not
+`cn`/`mergeStyles`. Classes are de-duplicated and an object toggle set to `false` removes an earlier
+token. String styles are parsed and keys converted to kebab-case before merging, where a string
+style used to replace the other side whole. With a Praxis partner, the combined class resolver still
+owns `class`.
+
+**Open — keys added after mount are dropped.** `composeProps` collects the key list once. A prop key
+that is absent at mount and appears later (a conditional spread, say) never reaches the element.
+Values of keys present at mount update. This was already true before the fix. Fix either upstream
+(`composeProps` backed by a `Proxy`, as Solid's `mergeProps` does) or by re-running the composition
+when the primary's key set changes.
+
+**Open — the partner's `onElement` never runs under `compose.with`.** The primary's `onElement` and
+the consumer's `ref` each run once, but the partner's hook is never called. Likely cause: the
+partner's `ref` (its `elementRef` wrapper) loses to the primary's in the merge. Also already true
+before the fix. Fixing it means calling both refs without running a shared one twice, for example
+skipping the second call when both sides hold the same function.
+
+Both open items are `it.fails` cases in `compose-reactivity.test.tsx`. Each starts failing once
+fixed; flip it to `it` then.
+
+**Also in this change:**
+
+- `praxis-kit/solid` exports `composeProps` and its `SolidCompositionOptions` type, re-exported from
+  `universal-slots/solid`, as the web and lit adapters re-export their `universal-slots/web`
+  helpers. Plain `asChild` had no merge helper: spreading `props` let one side overwrite the other's
+  `class`, handlers and ref. The keys-added-after-mount limit above applies to it too. Covered by
+  `adapters/solid/src/universal-slots.test.tsx`.
+- The `solid-js` peer range is now `>=1.9 <2` (was `>=1.6 <2`), in `adapters/solid` and `packages/kit`,
+  taking its lower bound from `universal-slots`' own `solid-js` peer range; the `<2` cap is from the
+  Solid 2 entry below. The workspace already tested against 1.9.
+
+### `adapters/svelte` — `compose.with` merges through universal-slots (2026-12)
+
+`compose.with` now merges the partner's handed-back props with the primary's through `composeProps`
+from `universal-slots/svelte` (`composeWithPartner` in `Polymorphic.svelte`), replacing
+`mergeSlotProps` + `mergeClassNames`. Compared against the old merge by
+`adapters/svelte/src/compose-merge.test.ts`, written first and run against both:
+
+| Case (element target unless noted)                       | Before                                     | After                                 |
+| -------------------------------------------------------- | ------------------------------------------ | ------------------------------------- |
+| Both sides `onclick`                                     | Partner's dropped (`/^on[A-Z]/` missed it) | Both run, primary first               |
+| Both sides `onClick`                                     | Partner's dead (bound as event `Click`)    | Both run, primary first               |
+| Partner-only `onClick`                                   | Never fires                                | Fires                                 |
+| Primary calls `preventDefault`                           | Partner skipped                            | Partner skipped (same)                |
+| Same handler on both sides via `allProps`                | Runs once                                  | Runs once (same)                      |
+| Partner `style` object + primary `style`                 | Partner's lost                             | One string, primary wins per property |
+| Partner-only `style` object                              | `style=""`                                 | Serialized                            |
+| Fallback path, a class on both sides                     | Repeated                                   | Once                                  |
+| Component target, both `onclick`                         | Partner's dropped                          | Both run, primary first               |
+| Component target, camelCase `on*` function on both sides | Chained                                    | Ordinary prop: primary's wins         |
+
+Behaviour kept on purpose: `eventPolicy: 'skip-source-on-default-prevented'` (as React and Solid),
+and on the combined path the partner's own class is still replaced by `composedClass`. The element
+target lowercases the partner's camelCase handler keys before merging, as `buildDomProps` already
+does for the primary's, which is what makes the camelCase rows work.
+
+The last row is a deliberate change: universal-slots treats only `on` + lowercase as handlers, so a
+camelCase key on a component target (often a callback such as `onValueChange`) is no longer chained.
+On an element it never fired anyway.
+
+**Also in this change:**
+
+- `praxis-kit/svelte` exports `composeProps` and `SvelteCompositionOptions` for `asChild` snippets,
+  as Solid does. Covered by `adapters/svelte/src/universal-slots.test.ts`.
+- The `svelte` peer range is now `>=5.33.5` (was `>=5`), in `adapters/svelte` and `packages/kit`,
+  matching `universal-slots`' own.
+- **`Polymorphic.svelte` shipped broken from 1.1.2 to 1.4.0.** Postbuild rewrites its
+  `@praxis-kit/adapter-utils` imports to `./_polymorphic-runtime.js`, but
+  `svelte-polymorphic-runtime.ts` never re-exported `mergeSlotProps` / `mergeClassNames` (1.1.2 on)
+  or `filterOwnedProps` / `filterAllPropsForPartner` (1.4.0), so loading the component failed with
+  "does not provide an export named …". Confirmed by compiling and importing the published 1.4.0
+  file. The leak check only compared specifiers. Postbuild now also checks every imported name
+  against the built runtime entry, and flags any bare import other than `svelte`, so
+  `universal-slots/svelte` is rewritten to the runtime entry and bundled there, not left external.
+- Bundle baselines raised for the scenarios this branch grew (Lit and Web +17.5% for the
+  `composeElement` re-exports; Solid and Svelte about +5%). The `package/*` bundle-analysis
+  scenarios measure 15–95% under their baselines; those were left alone, as they predate this change
+  and are unexplained.
+
 ### Solid 2 support — deferred; peer capped at `solid-js >=1.6 <2` (2026-12)
 
 `solid-js` 2.0 became npm `latest` after 2026-11-15. It moved `solid-js/web` to the separate

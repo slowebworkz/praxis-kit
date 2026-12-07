@@ -17,6 +17,7 @@ Framework-neutral UI infrastructure with enforceable structural and accessibilit
 | [Release gate](./releasing/verify-release.md)                | What `pnpm verify:release` runs and why the order matters                                        |
 | [Decisions](../DECISIONS.md)                                 | Decision log; the **Status** section at the top is the current-state snapshot                    |
 | [Security policy](../SECURITY.md)                            | Supported versions, how to report a vulnerability                                                |
+| [Dev Container setup](./devcontainer.md)                     | Rancher Desktop, host mounts, lifecycle stages and clean rebuild checks                           |
 
 **History:** `0.1.0` → `0.1.1` → `1.0.2`, all recorded in
 [`packages/kit/CHANGELOG.md`](../packages/kit/CHANGELOG.md). The `praxis-kit` npm name previously

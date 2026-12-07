@@ -32,6 +32,24 @@ describe('mergeProps', () => {
     expect(order).toEqual(['child', 'slot'])
   })
 
+  it('skips the slot handler when the child handler prevents default', () => {
+    type TestEvent = { defaultPrevented: boolean; preventDefault: () => void }
+    const slot = vi.fn()
+    const child = vi.fn((event: TestEvent) => event.preventDefault())
+    const result = mergeProps({ onClick: slot }, { onClick: child })
+    const event: TestEvent = {
+      defaultPrevented: false,
+      preventDefault() {
+        this.defaultPrevented = true
+      },
+    }
+
+    ;(result['onClick'] as (event: TestEvent) => void)(event)
+
+    expect(child).toHaveBeenCalledOnce()
+    expect(slot).not.toHaveBeenCalled()
+  })
+
   it('forwards handler arguments through the chain', () => {
     const slot = vi.fn()
     const child = vi.fn()
@@ -39,6 +57,34 @@ describe('mergeProps', () => {
     ;(result['onFocus'] as (e: string) => void)('event')
     expect(child).toHaveBeenCalledWith('event')
     expect(slot).toHaveBeenCalledWith('event')
+  })
+
+  it('does not invoke an identical event handler twice', () => {
+    const handler = vi.fn()
+    const result = mergeProps({ onClick: handler }, { onClick: handler })
+
+    ;(result['onClick'] as () => void)()
+
+    expect(handler).toHaveBeenCalledOnce()
+  })
+
+  it('skips the slot handler when the child handler prevents default', () => {
+    const slot = vi.fn()
+    const child = vi.fn()
+    const result = mergeProps({ onClick: slot }, { onClick: child })
+    ;(result['onClick'] as (e: { defaultPrevented: boolean }) => void)({ defaultPrevented: true })
+    expect(child).toHaveBeenCalledOnce()
+    expect(slot).not.toHaveBeenCalled()
+  })
+
+  it('shallow-merges style with child values winning', () => {
+    const result = mergeProps({ style: { color: 'red', top: 1 } }, { style: { color: 'blue' } })
+    expect(result['style']).toEqual({ color: 'blue', top: 1 })
+  })
+
+  it('falls back to slot style when child style is undefined', () => {
+    const result = mergeProps({ style: { color: 'red' } }, { style: undefined })
+    expect(result['style']).toEqual({ color: 'red' })
   })
 
   it('keeps slot handler when child has no matching handler', () => {

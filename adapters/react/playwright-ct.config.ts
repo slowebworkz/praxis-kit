@@ -14,6 +14,7 @@ export default defineConfig({
   outputDir: '.playwright/results',
   snapshotDir: '.playwright/snapshots',
   fullyParallel: true,
+  workers: 2,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? 'github' : 'list',
